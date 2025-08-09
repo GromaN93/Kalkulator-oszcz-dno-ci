@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Kalkulator oszczędności na wakacje</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    :root {
+      --blue-dark: #0D3B66;
+      --blue-light: #1E81B0;
+      --blue-lagoon: #59C3C3;
+      --white: #F7F9FB;
+      --gray-light: #D9E2EC;
+      --shadow-color: rgba(14, 41, 70, 0.15);
+      --ad1-bg: #1E90FF; /* Grecja - błękit */
+      --ad2-bg: #FF6347; /* Włochy - ciepły pomarańcz */
+      --ad3-bg: #20B2AA; /* Cypr - morski */
+      --ad4-bg: #FFD700; /* Egipt - złoty */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--blue-lagoon), var(--blue-light));
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      flex-direction: column;
+    }
+
+    .container {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px var(--shadow-color);
+      width: 100%;
+      max-width: 400px;
+      padding: 40px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.8s ease forwards;
+      margin-bottom: 20px;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      background: var(--blue-lagoon);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      opacity: 0.25;
+      filter: blur(30px);
+      z-index: 0;
+      transform: rotate(25deg);
+    }
+
+    h1 {
+      color: var(--blue-dark);
+      margin-bottom: 30px;
+      font-weight: 600;
+      font-size: 1.8rem;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 1px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--blue-dark);
+      text-align: left;
+      font-size: 0.95rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 2px solid var(--gray-light);
+      margin-bottom: 20px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+      position: relative;
+      z-index: 1;
+      -webkit-appearance: none;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--blue-light);
+      box-shadow: 0 0 12px var(--blue-light);
+      background: #f0fbfc;
+      transform: scale(1.03);
+      transition: all 0.3s ease;
+    }
+
+    /* Usunięcie strzałek w input number dla Chrome, Firefox */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    button {
+      background: var(--blue-dark);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      width: 100%;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(13, 59, 102, 0.4);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      position: relative;
+      z-index: 1;
+      user-select: none;
+    }
+
+    button:hover {
+      background: var(--blue-light);
+      box-shadow: 0 8px 20px rgba(30, 129, 176, 0.6);
+      transform: translateY(-3px);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 4px 10px rgba(30, 129, 176, 0.8);
+      transition: transform 0.1s ease;
+    }
+
+    .result {
+      margin-top: 30px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+      min-height: 48px;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+      animation-delay: 0.3s;
+      word-wrap: break-word;
+    }
+
+    .result.show {
+      opacity: 1;
+    }
+
+    /* Slider reklam */
+    .ads-slider {
+      width: 100%;
+      max-width: 400px;
+      height: 120px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 15px var(--shadow-color);
+      position: relative;
+      margin-top: 15px;
+      user-select: none;
+    }
+
+    .ad-slide {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0; left: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.5rem;
+      border-radius: 16px;
+      opacity: 0;
+      transition: opacity 1s ease;
+      padding: 0 20px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .ad-slide.active {
+      opacity: 1;
+      z-index: 1;
+    }
+
+    .ad1 { background-color: var(--ad1-bg); }
+    .ad2 { background-color: var(--ad2-bg); }
+    .ad3 { background-color: var(--ad3-bg); }
+    .ad4 { background-color: var(--ad4-bg); }
+
+    /* Animacje fadeInUp i fadeIn */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Responsywność */
+    @media (max-width: 450px) {
+      .container {
+        padding: 30px 20px;
+        border-radius: 15px;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 25px;
+      }
+      label {
+        font-size: 0.9rem;
+      }
+      input[type="number"] {
+        padding: 10px 12px;
+        font-size: 0.95rem;
+      }
+      button {
+        padding: 12px;
+        font-size: 1rem;
+      }
+      .result {
+        font-size: 1.1rem;
+      }
+      .ads-slider {
+        height: 100px;
+      }
+      .ad-slide {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Kalkulator oszczędności na wakacje">
+    <h1>Kalkulator oszczędności</h1>
+    <label for="goalAmount">Kwota celu (PLN):</label>
+    <input 
+      type="number" 
+      id="goalAmount" 
+      min="0" step="0.01" 
+      placeholder="Np. 10000" 
+      inputmode="decimal" 
+      aria-describedby="goalHelp"
+    />
+    <small id="goalHelp" style="display:none;">Podaj kwotę celu</small>
+
+    <label for="monthlyAmount">Kwota miesięczna (PLN):</label>
+    <input 
+      type="number" 
+      id="monthlyAmount" 
+      min="0" step="0.01" 
+      placeholder="Np. 500" 
+      inputmode="decimal" 
+      aria-describedby="monthlyHelp"
+    />
+    <small id="monthlyHelp" style="display:none;">Podaj miesięczną wpłatę</small>
+
+    <button id="calculateBtn" aria-live="polite">Oblicz czas oszczędzania</button>
+
+    <div class="result" id="result" role="alert" aria-live="assertive"></div>
+  </div>
+
+  <!-- Slider reklam wakacyjnych -->
+  <div class="ads-slider" aria-label="Reklamy wakacyjne">
+    <div class="ad-slide ad1 active" aria-hidden="false">
+      Wakacje w Grecji - błękitne laguny i piaszczyste plaże!
+    </div>
+    <div class="ad-slide ad2" aria-hidden="true">
+      Włochy - smakuj najlepszą pizzę i odkrywaj Rzym!
+    </div>
+    <div class="ad-slide ad3" aria-hidden="true">
+      Cypr - rajskie plaże i starożytna historia czekają!
+    </div>
+    <div class="ad-slide ad4" aria-hidden="true">
+      Egipt - piramidy, pustynie i niezapomniane przygody!
+    </div>
+  </div>
+
+  <script>
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resultDiv = document.getElementById('result');
+
+    calculateBtn.addEventListener('click', () => {
+      const goalAmount = parseFloat(document.getElementById('goalAmount').value);
+      const monthlyAmount = parseFloat(document.getElementById('monthlyAmount').value);
+
+      if (isNaN(goalAmount) || goalAmount <= 0) {
+        resultDiv.textContent = 'Proszę podać prawidłową kwotę celu większą niż 0.';
+        resultDiv.style.color = 'red';
+        resultDiv.classList.add('show');
+        return;
+      }
+      if (isNaN(monthlyAmount) || monthlyAmount <= 0) {
+        resultDiv.textContent = 'Proszę podać prawidłową kwotę miesięczną większą niż 0.';
+        resultDiv.style.color = 'red';
+        resultDiv.classList.add('show');
+        return;
+      }
+
+      const exactMonths = goalAmount / monthlyAmount;
+      const months = Math.ceil(exactMonths);
+
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let timeString = '';
+      if (years > 0) timeString += `${years} ${years === 1 ? 'rok' : (years >= 2 && years <= 4) ? 'lata' : 'lat'}`;
+      if (years > 0 && remainingMonths > 0) timeString += ' i ';
+      if (remainingMonths > 0) timeString += `${remainingMonths} ${remainingMonths === 1 ? 'miesiąc' : 'miesiące'}`;
+
+      const approxText = (exactMonths === months) ? '' : 'około ';
+
+      resultDiv.style.color = 'var(--blue-dark)';
+      resultDiv.textContent = `Aby uzbierać ${goalAmount.toFixed(2)} PLN, wpłacając co miesiąc ${monthlyAmount.toFixed(2)} PLN, potrzebujesz ${approxText}${timeString}.`;
+      resultDiv.classList.add('show');
+    });
+
+    // Slider reklam - zmiana co 3 sekundy
+    const slides = document.querySelectorAll('.ad-slide');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+        slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+      });
+    }
+
+    setInterval(() => {
+      currentSlide = (currentSlide + 1) % slides.length;
+      showSlide(currentSlide);
+    }, 3000);
+  </script>
+</body>
+</html>
